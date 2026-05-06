@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>金門美食全攻略 | Kinmen Food Guide</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f1f5f9; margin: 0; }
+        /* 隱藏滾動條但保留滾動功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-800">
+    <div id="app" class="max-w-md mx-auto min-h-screen bg-white shadow-xl relative pb-6">
+        
+        <!-- Header -->
+        <header class="bg-slate-900 text-white p-5 sticky top-0 z-20 shadow-md">
+            <h1 class="text-xl font-bold tracking-wider">金門美食全攻略</h1>
+            <p class="text-slate-400 text-xs mt-1 tracking-widest uppercase">Kinmen Foodie Map</p>
+        </header>
+
+        <!-- Category Nav -->
+        <nav class="flex overflow-x-auto no-scrollbar bg-white/90 backdrop-blur-md sticky top-[68px] z-10 border-b border-slate-100">
+            <button v-for="cat in categories" 
+                    :key="cat"
+                    @click="activeCategory = cat"
+                    class="px-5 py-3 text-sm font-medium whitespace-nowrap transition-colors duration-200"
+                    :class="activeCategory === cat ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-800'">
+                {{ cat }}
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="p-4 space-y-4">
+            <div v-for="(item, index) in filteredItems" :key="index" 
+                 class="border border-slate-100 rounded-2xl p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+                
+                <!-- Title & Badge -->
+                <div class="flex justify-between items-start mb-2">
+                    <h2 class="text-lg font-bold text-slate-800">{{ item.name }}</h2>
+                    <span v-if="item.badge" class="text-[10px] px-2 py-1 bg-rose-50 text-rose-600 rounded-md font-bold tracking-wider border border-rose-100">
+                        {{ item.badge }}
+                    </span>
+                </div>
+
+                <!-- Description -->
+                <p class="text-sm text-slate-600 leading-relaxed mb-3">{{ item.desc }}</p>
+
+                <!-- Shops -->
+                <div v-if="item.shops && item.shops.length > 0" class="bg-slate-50 rounded-lg p-3 mb-3 border border-slate-100">
+                    <div class="text-xs text-slate-400 font-bold mb-1 flex items-center">
+                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        推薦店家
+                    </div>
+                    <ul class="text-sm text-slate-700 space-y-1">
+                        <li v-for="shop in item.shops" :key="shop" class="flex items-start">
+                            <span class="mr-2 text-blue-400">•</span> {{ shop }}
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Highlight / Tips -->
+                <div v-if="item.tip" class="bg-blue-50/50 rounded-lg p-3 text-xs text-slate-600 border-l-2 border-blue-400">
+                    <span class="font-bold text-blue-700 mr-1">💡 筆記：</span>{{ item.tip }}
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                const categories = ['靈魂早餐', '戰地特色', '海味食材', '酒糟牛', '甜點飲品', '伴手禮', '宵夜食堂', '質感咖啡'];
+                const activeCategory = ref('靈魂早餐');
+
+                const foodData = [
+                    // --- 早餐 ---
+                    { cat: '靈魂早餐', name: '廣東粥 (無米粥)', desc: '將米熬煮到完全化掉，只留濃郁滑順的米湯，暖胃又有飽足感。', shops: ['永春廣東粥 (金城)', '聯成廣東粥 (金城)', '壽記粥糜 (金寧)'], tip: '建議將油條豪邁地沾著廣東粥吃！', badge: '必吃' },
+                    { cat: '靈魂早餐', name: '金門油條', desc: '與本島的脆皮油條不同，口感偏向Ｑ軟的雙胞胎，麵體紮實有嚼勁。', shops: ['和記油條 (金城，隱身於地下室的內行店)'] },
+                    { cat: '靈魂早餐', name: '閩式燒餅', desc: '外皮層層酥脆。鹹口味包蔥肉，甜口味包砂糖。', shops: ['閩式燒餅專賣店 (沙美老街)', '金一燒餅 (金城)'], tip: '內行吃法推薦：燒餅夾油條＋煎蛋。' },
+                    { cat: '靈魂早餐', name: '麵線糊', desc: '湯頭勾芡濃稠，配料豐富（肉羹、蚵仔、大腸等），鹹香濃郁，早餐界的王者！', shops: ['標記小吃店 (金城)', '進麗小吃店 (金城)'], tip: '加一點在地辣醬，風味層次更升級。' },
+                    
+                    // --- 戰地 ---
+                    { cat: '戰地特色', name: '蛋狗 / 蛋香', desc: '酥脆蔥肉蛋餅捲入大熱狗（蛋狗）或香腸（蛋香）。', shops: ['合泉購物中心 (金湖)'], badge: '隱藏版' },
+                    { cat: '戰地特色', name: '炒泡麵', desc: '泡麵加入肉絲、蔬菜與雞蛋大火快炒，鑊氣與香氣十足。', shops: ['鴻美餐飲 (金湖)', '合泉購物中心 (金湖)'] },
+                    { cat: '戰地特色', name: '山西拌麵', desc: '麵條底部藏著一顆荷包蛋，背後充滿溫暖的軍民故事。', shops: ['長榮山西拌麵 (金沙)'], tip: '金門特色料理多為配合軍人作息，形成「重口味 × 大份量 × 快速上桌」風格。' },
+
+                    // --- 海味 ---
+                    { cat: '海味食材', name: '石蚵料理', desc: '金門石蚵體型偏小，但肉質極度緊實，鮮味爆發。推薦蚵嗲、石蚵麵線、石蚵煎。', shops: ['蚵嗲之家 (金城)', '王阿婆小吃店 (山后民俗文化村)'] },
+                    { cat: '海味食材', name: '金門蚵乾', desc: '新鮮石蚵日曬成乾，風味比生鮮更濃郁，常入菜熬湯或煮飯。', shops: [], badge: '在地食材' },
+
+                    // --- 酒糟牛 ---
+                    { cat: '酒糟牛', name: '酒糟牛料理', desc: '以高粱酒糟餵養，肉質軟嫩帶淡淡酒香。必吃現沖手沖牛肉麵、溫體牛火鍋。', shops: ['良金牧場 (主打手沖牛肉麵，金湖)', '金門牛家莊 (全牛料理名店，金城)', '圓頭溫體全牛火鍋 (溫體牛吃到飽，金寧)'] },
+
+                    // --- 甜點飲品 ---
+                    { cat: '甜點飲品', name: '酒釀湯圓', desc: '手工大湯圓搭配濃郁酒釀，夏天吃冰鎮、冬天吃熱湯皆宜。', shops: ['談天樓 (金湖)'] },
+                    { cat: '甜點飲品', name: '毛澤東奶茶', desc: '香濃奶茶中加入金門 58 度高粱酒，酒香與奶香意外順口和諧。', shops: ['風獅爺文物坊 (金城)'] },
+                    { cat: '甜點飲品', name: '高粱蛋捲冰淇淋', desc: '高粱酒風味冰淇淋結合現烤酥脆蛋捲。', shops: ['淳新蛋捲 (金城)'] },
+                    { cat: '甜點飲品', name: '花生冰', desc: '金門旱地種植的花生品質極高，熬煮成甜湯或製成冰品，香氣濃厚。', shops: ['巧味香 (金城)'] },
+
+                    // --- 伴手禮 ---
+                    { cat: '伴手禮', name: '經典伴手禮', desc: '來金門必帶的經典名產。', shops: ['貢糖：聖祖貢糖、陳金福號', '牛肉乾：良金牧場、高坑、喬安', '金門麵線：馬家麵線、大方鬍鬚伯', '高粱酒：金門酒廠'] },
+                    { cat: '伴手禮', name: '在地升級推薦', desc: '進階版特色伴手禮選項。', shops: ['金門花生系列 (花生糖、花生醬)', '金門高粱醋', '砲彈鋼刀 (金合利、合利)', '金門一條根舒緩產品'] },
+
+                    // --- 宵夜 ---
+                    { cat: '宵夜食堂', name: '俊輝燒烤', desc: '金門最具代表性的宵夜首選！提供炭火串燒與熱呼呼的粥品。', shops: ['金城店 / 金湖店'], tip: '營業至凌晨 00:00。必點烤肉串、烤皮蛋、烤七里香。', badge: '高蛋白推薦' },
+                    { cat: '宵夜食堂', name: '廟口蛋餅', desc: '隱藏在宮廟前的手工現桿深夜蛋餅，麵皮厚實有Ｑ度。', shops: ['金城 (晚上20:00至凌晨)'], tip: '必點招牌雙蛋蛋餅、熱狗蛋餅。' },
+                    { cat: '宵夜食堂', name: '野味炭烤', desc: '在地人私藏攤車，醬汁帶有獨特的微甜鹹香，火候拿捏得宜。', shops: ['金城'], tip: '必點烤豆包、烤米血、肉串。' },
+                    { cat: '宵夜食堂', name: '香香鹽酥雞', desc: '加入大量的蒜碎與特調醬汁，香氣極度濃郁。', shops: ['金城'] },
+
+                    // --- 咖啡 ---
+                    { cat: '質感咖啡', name: '浯日咖啡', desc: '空間設計充滿極簡美學，選曲品味極佳。', shops: [], tip: '點一杯手沖或無糖冰美式，品嚐咖啡豆層次，並維持血糖數據平穩。' },
+                    { cat: '質感咖啡', name: '膩咖啡', desc: '由廢棄營區改建的文青咖啡廳，保留老建築靈魂，氛圍靜謐。', shops: [], tip: '適合在午後安排一段不被打擾的放空時光。' },
+                    { cat: '質感咖啡', name: '愜意甜點工作室', desc: '隱身閩南傳統古厝，販售精緻法式甜點，充滿中西衝突美感。', shops: ['金沙鎮'], tip: '在 168 斷食的進食視窗內，法式甜點搭配無糖茶飲是很好的平衡選擇。' }
+                ];
+
+                const filteredItems = computed(() => {
+                    return foodData.filter(item => item.cat === activeCategory.value);
+                });
+
+                return { categories, activeCategory, filteredItems };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
